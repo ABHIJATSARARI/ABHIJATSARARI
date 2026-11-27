@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Language matrix from public repositories</title>
+  <desc id="desc">Primary language by repository count across 56 original public repositories. 52 repositories have language metadata across 9 languages. Refreshed 2026-11-27 17:23 UTC.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".58" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#C4A7FF" stop-opacity=".2"/><stop offset="1" stop-color="#C4A7FF" stop-opacity="0"/></radialGradient>
+    <style>
+      @keyframes orbit{to{transform:rotate(360deg)}}
+      @keyframes trace{to{stroke-dashoffset:-120}}
+      .orbit{transform-box:view-box;transform-origin:900px 245px;animation:orbit 44s linear infinite}
+      .trace{stroke-dasharray:8 10;animation:trace 14s linear infinite}
+      @media(prefers-reduced-motion:reduce){.orbit,.trace{animation:none}}
+    </style>
+  </defs>
+  <rect width="1000" height="430" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="998" height="428" rx="21" stroke="#8BE9FD" stroke-opacity=".22"/>
+  <path d="M0 58h1000" stroke="#8BE9FD" stroke-opacity=".16"/>
+  <text x="36" y="37" fill="#8BE9FD" font-family="monospace" font-size="11" letter-spacing="1.8">LANGUAGE MATRIX  /  PUBLIC REPOSITORIES</text>
+  <text x="962" y="37" text-anchor="end" fill="#8492A8" font-family="monospace" font-size="8">UPDATED 2026-11-27 17:23 UTC</text>
+  <text x="62" y="93" fill="#A8B6C8" font-family="monospace" font-size="9" letter-spacing="1">PRIMARY LANGUAGE · SHARE OF REPOSITORIES WITH LANGUAGE DATA</text>
+  <text x="62" y="142" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" font-size="14">TypeScript</text><rect x="318" y="129" width="390" height="8" rx="4" fill="#17212E"/><rect x="318" y="129" width="390" height="8" rx="4" fill="#8BE9FD"/><text x="734" y="142" fill="#AEBBCD" font-family="monospace" font-size="10">18 repos · 34.6%</text><text x="62" y="188" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" font-size="14">JavaScript</text><rect x="318" y="175" width="390" height="8" rx="4" fill="#17212E"/><rect x="318" y="175" width="260" height="8" rx="4" fill="#C4A7FF"/><text x="734" y="188" fill="#AEBBCD" font-family="monospace" font-size="10">12 repos · 23.1%</text><text x="62" y="234" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" font-size="14">Jupyter Notebook</text><rect x="318" y="221" width="390" height="8" rx="4" fill="#17212E"/><rect x="318" y="221" width="173" height="8" rx="4" fill="#63F5BF"/><text x="734" y="234" fill="#AEBBCD" font-family="monospace" font-size="10">8 repos · 15.4%</text><text x="62" y="280" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" font-size="14">Python</text><rect x="318" y="267" width="390" height="8" rx="4" fill="#17212E"/><rect x="318" y="267" width="130" height="8" rx="4" fill="#FF9CCB"/><text x="734" y="280" fill="#AEBBCD" font-family="monospace" font-size="10">6 repos · 11.5%</text><text x="62" y="326" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" font-size="14">HTML</text><rect x="318" y="313" width="390" height="8" rx="4" fill="#17212E"/><rect x="318" y="313" width="65" height="8" rx="4" fill="#FFCA72"/><text x="734" y="326" fill="#AEBBCD" font-family="monospace" font-size="10">3 repos · 5.8%</text><text x="62" y="372" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" font-size="14">Other (4 languages)</text><rect x="318" y="359" width="390" height="8" rx="4" fill="#17212E"/><rect x="318" y="359" width="108" height="8" rx="4" fill="#6FA8FF"/><text x="734" y="372" fill="#AEBBCD" font-family="monospace" font-size="10">5 repos · 9.6%</text>
+  <circle cx="900" cy="245" r="82" fill="url(#glow)"/>
+  <circle cx="900" cy="245" r="61" stroke="#8BE9FD" stroke-opacity=".2"/>
+  <circle cx="900" cy="245" r="45" stroke="#C4A7FF" stroke-opacity=".28" stroke-dasharray="3 7"/>
+  <circle cx="900" cy="245" r="27" fill="#101A29" stroke="#8BE9FD" stroke-opacity=".45"/>
+  <text x="900" y="242" text-anchor="middle" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700">9</text>
+  <text x="900" y="260" text-anchor="middle" fill="#91A2B8" font-family="monospace" font-size="7" letter-spacing=".6">LANGUAGES</text>
+  <g class="orbit"><circle cx="961" cy="245" r="4" fill="#8BE9FD"/></g>
+  <path class="trace" d="M846 344h108" stroke="#C4A7FF" stroke-opacity=".65"/>
+  <text x="36" y="407" fill="#718097" font-family="monospace" font-size="8" letter-spacing=".7">COUNTS ARE BY REPOSITORY PRIMARY LANGUAGE, NOT SOURCE-CODE BYTES · 56 PUBLIC REPOSITORIES</text>
+</svg>
