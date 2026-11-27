@@ -16,7 +16,7 @@
 ## ✦ Project constellation
 
 <div align="center">
-  <a href="https://github.com/ABHIJATSARARI/neon-ui"><img src="projects.svg" alt="Project constellation: NeonUI, a motion-first component library; SynthML, lightweight machine-learning pipelines and reproducible demos; and VizLab, interactive visualizations, shaders, and generative art" width="100%" /></a>
+  <img src="projects.svg" alt="Project constellation: NeonUI, a motion-first component library; SynthML, lightweight machine-learning pipelines and reproducible demos; and VizLab, interactive visualizations, shaders, and generative art" width="100%" />
 </div>
 
 <div align="center">
