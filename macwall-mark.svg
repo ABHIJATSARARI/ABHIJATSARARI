@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">MacWall M-ribbon application mark</title>
+  <desc id="desc">A violet and cyan three-ribbon M mark inspired by the MacWall icon generator in the MacWall repository.</desc>
+  <defs>
+    <linearGradient id="bg" x1="12" y1="10" x2="116" y2="118" gradientUnits="userSpaceOnUse"><stop stop-color="#28205A"/><stop offset="1" stop-color="#0E1025"/></linearGradient>
+    <linearGradient id="left" x1="26" y1="26" x2="67" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#7B55F5"/><stop offset="1" stop-color="#B480FF"/></linearGradient>
+    <linearGradient id="middle" x1="48" y1="104" x2="83" y2="53" gradientUnits="userSpaceOnUse"><stop stop-color="#628FFB"/><stop offset="1" stop-color="#9470F7"/></linearGradient>
+    <linearGradient id="right" x1="70" y1="99" x2="105" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#59C9FF"/><stop offset="1" stop-color="#7585FB"/></linearGradient>
+  </defs>
+  <rect x="5" y="5" width="118" height="118" rx="28" fill="url(#bg)" stroke="#D9D5FF" stroke-opacity=".22"/>
+  <path d="M22 30 48 98h18L39 30Z" fill="url(#left)"/>
+  <path d="M48 98h18l15-40H63Z" fill="url(#middle)"/>
+  <path d="m66 54 18 44 24-68H90L77 66Z" fill="url(#right)"/>
+</svg>
