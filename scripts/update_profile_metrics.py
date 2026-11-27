@@ -66,6 +66,18 @@ def fetch_public_repositories() -> list[dict[str, object]]:
     raise RuntimeError(f"Repository pagination exceeded the {MAX_PAGES}-page safety limit")
 
 
+def fetch_account_profile() -> dict[str, object]:
+    result = fetch_json(f"https://api.github.com/users/{USERNAME}")
+    if not isinstance(result, dict):
+        raise RuntimeError("GitHub returned invalid account profile data")
+    if not isinstance(result.get("name"), str) or not isinstance(result.get("created_at"), str):
+        raise RuntimeError("GitHub account profile is missing a display name or creation date")
+    for field in ("public_repos", "followers"):
+        if not isinstance(result.get(field), int) or isinstance(result.get(field), bool):
+            raise RuntimeError(f"GitHub account profile is missing a valid {field} count")
+    return result
+
+
 def fetch_language_data(
     repositories: list[dict[str, object]],
 ) -> tuple[Counter[str], Counter[str], dict[str, set[str]], int]:
@@ -119,6 +131,173 @@ def esc(value: object) -> str:
 
 def format_count(value: int) -> str:
     return f"{value:,}"
+
+
+def render_header(
+    profile: dict[str, object],
+    metrics: dict[str, object],
+) -> str:
+    display_name = str(profile["name"])
+    joined = datetime.fromisoformat(str(profile["created_at"]).replace("Z", "+00:00"))
+    joined_label = joined.strftime("%b %Y").upper()
+    cards = (
+        ("PUBLIC REPOS", profile["public_repos"], "#8BE9FD"),
+        ("FOLLOWERS", profile["followers"], "#C4A7FF"),
+        ("STARS EARNED", metrics["stars"], "#63F5BF"),
+        ("CODE LANGUAGES", metrics["languages"], "#FF9CCB"),
+    )
+    stats_svg = []
+    for index, (label, value, color) in enumerate(cards):
+        x = 64 + index * 160
+        stats_svg.append(
+            f'<g class="statCard" style="animation-delay:-{index * 0.8:.1f}s">'
+            f'<rect x="{x}" y="346" width="148" height="48" rx="10" '
+            f'fill="#0A101A" fill-opacity=".92" stroke="{color}" stroke-opacity=".23"/>'
+            f'<circle cx="{x + 14}" cy="362" r="2.5" fill="{color}"/>'
+            f'<text x="{x + 23}" y="365" fill="#91A2B8" font-family="monospace" '
+            f'font-size="7" letter-spacing=".6">{esc(label)}</text>'
+            f'<text x="{x + 14}" y="385" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" '
+            f'font-size="17" font-weight="700">{format_count(int(value))}</text></g>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">{esc(display_name)} — GitHub profile in orbit</title>
+  <desc id="desc">The GitHub profile of {esc(display_name)}, @{esc(USERNAME)}. Member since {esc(joined_label)}. The public account has {format_count(int(profile['public_repos']))} repositories and {format_count(int(profile['followers']))} followers, with {format_count(int(metrics['languages']))} detected code languages across original public projects.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1100" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#05070B"/><stop offset=".58" stop-color="#0A0E19"/><stop offset="1" stop-color="#16112A"/></linearGradient>
+    <linearGradient id="planet" x1="788" y1="83" x2="998" y2="294" gradientUnits="userSpaceOnUse"><stop stop-color="#DBFCFF"/><stop offset=".3" stop-color="#66DCF4"/><stop offset=".68" stop-color="#786BFF"/><stop offset="1" stop-color="#C15AFF"/></linearGradient>
+    <linearGradient id="orbit" x1="688" y1="209" x2="1070" y2="209" gradientUnits="userSpaceOnUse"><stop stop-color="#8BE9FD" stop-opacity="0"/><stop offset=".38" stop-color="#8BE9FD"/><stop offset=".72" stop-color="#C4A7FF"/><stop offset="1" stop-color="#C4A7FF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="nebula" cx="0" cy="0" r="1" gradientTransform="matrix(0 220 -310 0 888 206)" gradientUnits="userSpaceOnUse"><stop stop-color="#7653FF" stop-opacity=".2"/><stop offset="1" stop-color="#7653FF" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#A8B9D2" stroke-opacity=".045"/></pattern>
+    <style>
+      @keyframes twinkle{{0%,100%{{opacity:.3}}50%{{opacity:.9}}}}
+      @keyframes orbit{{to{{transform:rotate(360deg)}}}}
+      @keyframes drift{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-3px)}}}}
+      .star{{animation:twinkle 5.5s ease-in-out infinite}}
+      .orbit{{transform-box:view-box;transform-origin:890px 210px;animation:orbit 100s linear infinite}}
+      .statCard{{animation:drift 7s ease-in-out infinite}}
+      @media(prefers-reduced-motion:reduce){{.star,.orbit,.statCard{{animation:none}}}}
+    </style>
+  </defs>
+  <rect width="1100" height="420" rx="24" fill="url(#bg)"/><rect width="1100" height="420" rx="24" fill="url(#grid)"/><rect width="1100" height="420" rx="24" fill="url(#nebula)"/><rect x="1" y="1" width="1098" height="418" rx="23" stroke="#8BE9FD" stroke-opacity=".2"/>
+  <path d="M24 70V24h46M1030 24h46v46M24 350v46h46m960 0h46v-46" stroke="#8BE9FD" stroke-opacity=".4"/>
+  <g fill="#EAFBFF"><circle class="star" cx="76" cy="58" r="1.5"/><circle cx="157" cy="296" r="1.2" opacity=".55"/><circle class="star" cx="292" cy="72" r="1.4" style="animation-delay:1.6s"/><circle cx="418" cy="270" r="1.5" opacity=".58"/><circle class="star" cx="534" cy="52" r="1.2" style="animation-delay:2.4s"/><circle cx="638" cy="109" r="1.1" opacity=".6"/><circle class="star" cx="711" cy="51" r="1.5" style="animation-delay:1s"/><circle cx="1033" cy="62" r="1.5" opacity=".78"/><circle class="star" cx="1050" cy="311" r="1.3" style="animation-delay:3s"/><circle cx="986" cy="365" r="1.1" opacity=".6"/><circle cx="350" cy="363" r="1.3" opacity=".5"/></g>
+  <g stroke="#8BE9FD" stroke-opacity=".2"><path d="m638 109 73-58 91 33M76 58l81 29 135-15"/><path d="M46 337h110m852 50h58" stroke-dasharray="2 7"/></g>
+  <g fill="#8BE9FD"><circle cx="638" cy="109" r="2"/><circle cx="711" cy="51" r="2"/><circle cx="802" cy="84" r="2"/><circle cx="76" cy="58" r="2"/><circle cx="157" cy="87" r="2"/><circle cx="292" cy="72" r="2"/></g>
+  <circle cx="890" cy="210" r="144" fill="#7758FF" fill-opacity=".09"/>
+  <circle cx="890" cy="210" r="104" fill="url(#planet)"/>
+  <path d="M786 200c23-51 76-88 134-94 35 25 62 63 71 106-48 59-122 89-198 74-8-27-10-58-7-86Z" fill="#080A13" fill-opacity=".27"/>
+  <path d="M802 160c28 17 56 26 90 27 37 1 69-9 98-26M800 244c33-19 65-29 102-28 33 1 61 9 88 26" stroke="#EAFBFF" stroke-opacity=".16"/>
+  <g class="orbit"><ellipse cx="890" cy="210" rx="198" ry="54" transform="rotate(-17 890 210)" stroke="url(#orbit)" stroke-width="2"/><ellipse cx="890" cy="210" rx="222" ry="76" transform="rotate(-17 890 210)" stroke="#C4A7FF" stroke-opacity=".19"/></g>
+  <circle cx="1074" cy="158" r="4" fill="#8BE9FD"/><circle cx="710" cy="267" r="3" fill="#C4A7FF"/>
+  <path d="M62 88v32m-16-16h32" stroke="#8BE9FD" stroke-width="1.5" stroke-opacity=".8"/>
+  <text x="64" y="129" fill="#8BE9FD" font-family="monospace" font-size="12" letter-spacing="2">GITHUB PROFILE  /  @{esc(USERNAME)}</text>
+  <text x="60" y="190" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5">{esc(display_name)}</text>
+  <text x="64" y="224" fill="#8BE9FD" font-family="monospace" font-size="12" letter-spacing="1.5">IDEAS INTO ORBIT.</text>
+  <text x="64" y="255" fill="#D3D9E8" font-family="Arial,Helvetica,sans-serif" font-size="17">Designing thoughtful software for a more interesting world.</text>
+  <text x="64" y="289" fill="#9DA9BD" font-family="monospace" font-size="10" letter-spacing=".9">DESKTOP EXPERIENCES  ·  INTERACTIVE SYSTEMS  ·  APPLIED AI</text>
+  <g class="profileStats">{''.join(stats_svg)}</g>
+  <text x="64" y="412" fill="#8E9BB2" font-family="monospace" font-size="8" letter-spacing="1">MEMBER SINCE {esc(joined_label)}  ·  {format_count(int(metrics['repositories']))} ORIGINAL PUBLIC BUILDS  ·  PROFILE DATA FROM GITHUB</text>
+</svg>"""
+
+
+def render_systems(
+    language_bytes: Counter[str],
+    language_repositories: Counter[str],
+    repositories_by_language: dict[str, set[str]],
+    repository_count: int,
+    updated_at: str,
+) -> str:
+    total_bytes = sum(language_bytes.values())
+    ranked = sorted(language_bytes.items(), key=lambda item: (-item[1], item[0].casefold()))
+    language_count = len(ranked)
+    visible_languages = ranked[:11]
+    top_language_names = {language for language, _ in visible_languages}
+    other_languages = [
+        (language, size)
+        for language, size in ranked
+        if language not in top_language_names
+    ]
+    other_bytes = sum(size for _, size in other_languages)
+    other_repositories = set().union(
+        *(
+            repo_names
+            for language, repo_names in repositories_by_language.items()
+            if language not in top_language_names
+        )
+    )
+    nodes = [(language, size, language_repositories[language]) for language, size in visible_languages]
+    if other_bytes:
+        nodes.append(
+            (
+                f"Other · {len(other_languages)} "
+                f"{'language' if len(other_languages) == 1 else 'languages'}",
+                other_bytes,
+                len(other_repositories),
+            )
+        )
+
+    node_svg = []
+    for index, (language, size, repo_count) in enumerate(nodes):
+        column = index % 4
+        row = index // 4
+        x = 40 + column * 240
+        y = 116 + row * 104
+        color = LANGUAGE_COLORS[index % len(LANGUAGE_COLORS)]
+        share = (size / total_bytes) if total_bytes else 0
+        percentage = share * 100
+        bar_width = 180 * share
+        node_svg.append(
+            f'<g class="node" style="animation-delay:-{(index % 5) * 0.7:.1f}s">'
+            f'<rect x="{x}" y="{y}" width="220" height="82" rx="13" fill="#0A101A" '
+            f'stroke="{color}" stroke-opacity=".24"/>'
+            f'<circle class="nodeGlow" cx="{x + 18}" cy="{y + 22}" r="8" fill="{color}" fill-opacity=".18"/>'
+            f'<circle cx="{x + 18}" cy="{y + 22}" r="3" fill="{color}"/>'
+            f'<text x="{x + 32}" y="{y + 26}" fill="#E8F0FB" font-family="Arial,Helvetica,sans-serif" '
+            f'font-size="12" font-weight="700">{esc(language)}</text>'
+            f'<text x="{x + 18}" y="{y + 48}" fill="#91A2B8" font-family="monospace" font-size="8">'
+            f'{repo_count} {"repo" if repo_count == 1 else "repos"} · {percentage:.1f}%</text>'
+            f'<text x="{x + 202}" y="{y + 48}" text-anchor="end" fill="#718097" '
+            f'font-family="monospace" font-size="8">{format_bytes(size)}</text>'
+            f'<rect x="{x + 18}" y="{y + 61}" width="184" height="4" rx="2" fill="#17212E"/>'
+            f'<rect class="meter" x="{x + 18}" y="{y + 61}" width="{184 * share:.2f}" height="4" '
+            f'rx="2" fill="{color}"/></g>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Technology constellation — {esc(USERNAME)} account language data</title>
+  <desc id="desc">A live visualization of {language_count} languages detected from GitHub's per-repository language byte maps across {format_count(repository_count)} original public repositories. Each node shows the share of total code bytes, byte volume, and repository count. Refreshed {esc(updated_at)}.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="470" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".58" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#8BE9FD" stop-opacity=".2"/><stop offset="1" stop-color="#8BE9FD" stop-opacity="0"/></radialGradient>
+    <style>
+      @keyframes orbit{{to{{transform:rotate(360deg)}}}}
+      @keyframes float{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-2px)}}}}
+      @keyframes pulse{{0%,100%{{opacity:.3}}50%{{opacity:.8}}}}
+      @keyframes grow{{from{{transform:scaleX(0);opacity:.5}}to{{transform:scaleX(1);opacity:1}}}}
+      .orbit{{transform-box:view-box;transform-origin:933px 78px;animation:orbit 48s linear infinite}}
+      .node{{transform-box:view-box;animation:float 7s ease-in-out infinite}}
+      .nodeGlow{{animation:pulse 5s ease-in-out infinite}}
+      .meter{{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}}
+      @media(prefers-reduced-motion:reduce){{.orbit,.node,.nodeGlow,.meter{{animation:none}}}}
+    </style>
+  </defs>
+  <rect width="1000" height="470" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="998" height="468" rx="21" stroke="#8BE9FD" stroke-opacity=".22"/>
+  <path d="M0 56h1000" stroke="#8BE9FD" stroke-opacity=".16"/>
+  <text x="36" y="35" fill="#8BE9FD" font-family="monospace" font-size="11" letter-spacing="1.6">TECHNOLOGY CONSTELLATION  /  @{esc(USERNAME)}</text>
+  <text x="965" y="35" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="8" letter-spacing=".7">{language_count} LANGUAGES · {format_count(repository_count)} PUBLIC BUILDS</text>
+  <text x="40" y="83" fill="#F0F5FC" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700">A wider view of what the repositories are made of.</text>
+  <text x="40" y="100" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".65">BYTE SHARE · REPOSITORY COVERAGE · DETECTED CODE VOLUME</text>
+  <circle cx="933" cy="78" r="35" fill="url(#glow)"/>
+  <circle cx="933" cy="78" r="22" stroke="#8BE9FD" stroke-opacity=".2"/>
+  <circle cx="933" cy="78" r="14" fill="#101A29" stroke="#C4A7FF" stroke-opacity=".45"/>
+  <text x="933" y="81" text-anchor="middle" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700">{language_count}</text>
+  <g class="orbit"><circle cx="955" cy="78" r="2.5" fill="#8BE9FD"/></g>
+  {''.join(node_svg)}
+  <path d="M40 438h920" stroke="#8BE9FD" stroke-opacity=".14"/>
+  <text x="40" y="455" fill="#718097" font-family="monospace" font-size="8" letter-spacing=".6">SOURCE: GITHUB LANGUAGE BYTE MAPS · {format_count(repository_count)} ORIGINAL PUBLIC REPOSITORIES · {format_bytes(total_bytes)} DETECTED</text>
+</svg>"""
 
 
 def render_telemetry(metrics: dict[str, object], updated_at: str) -> str:
@@ -300,6 +479,7 @@ def write_svg(path: Path, content: str) -> None:
 
 
 def main() -> None:
+    profile = fetch_account_profile()
     repositories = fetch_public_repositories()
     (
         language_bytes,
@@ -316,6 +496,17 @@ def main() -> None:
     updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
 
     write_svg(ROOT / "telemetry.svg", render_telemetry(metrics, updated_at))
+    write_svg(ROOT / "header.svg", render_header(profile, metrics))
+    write_svg(
+        ROOT / "systems.svg",
+        render_systems(
+            language_bytes,
+            language_repositories,
+            repositories_by_language,
+            len(repositories),
+            updated_at,
+        ),
+    )
     write_svg(
         ROOT / "language-matrix.svg",
         render_languages(

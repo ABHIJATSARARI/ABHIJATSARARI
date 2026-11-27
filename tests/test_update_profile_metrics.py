@@ -79,5 +79,45 @@ class RenderLanguageMatrixTests(unittest.TestCase):
         self.assertIn("0 distinct languages", svg)
 
 
+class AccountAndConstellationTests(unittest.TestCase):
+    def test_header_highlights_name_and_real_profile_fields(self):
+        svg = metrics.render_header(
+            {
+                "name": "ABHIJAT SARARI",
+                "created_at": "2020-12-05T13:57:40Z",
+                "public_repos": 81,
+                "followers": 1,
+            },
+            {"stars": 9, "languages": 24, "repositories": 56},
+        )
+
+        ET.fromstring(svg)
+        self.assertIn(">ABHIJAT SARARI</text>", svg)
+        self.assertIn("@ABHIJATSARARI", svg)
+        self.assertIn("MEMBER SINCE DEC 2020", svg)
+        self.assertIn("PUBLIC REPOS", svg)
+        self.assertIn('font-size="48" font-weight="700"', svg)
+
+    def test_constellation_shows_ranked_language_data_and_other_languages(self):
+        byte_totals = Counter({f"Language {index}": 200 - index for index in range(12)})
+        repo_counts = Counter({language: 1 for language in byte_totals})
+        repos_by_language = {language: {f"repo-{index}"} for index, language in enumerate(byte_totals)}
+
+        svg = metrics.render_systems(
+            byte_totals,
+            repo_counts,
+            repos_by_language,
+            repository_count=12,
+            updated_at="2026-11-27 UTC",
+        )
+
+        root = ET.fromstring(svg)
+        nodes = root.findall(".//{http://www.w3.org/2000/svg}g[@class='node']")
+        self.assertEqual(len(nodes), 12)
+        self.assertIn("12 LANGUAGES", svg)
+        self.assertIn("Other · 1 language", svg)
+        self.assertIn("SOURCE: GITHUB LANGUAGE BYTE MAPS", svg)
+
+
 if __name__ == "__main__":
     unittest.main()

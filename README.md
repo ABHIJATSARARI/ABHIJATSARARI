@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://abhijatsarari.github.io/">
-    <img src="header.svg" alt="Open Abhijat Sarari's live portfolio — a deep-space dashboard with an orbiting planet and subtle star animations" width="100%" />
+    <img src="header.svg" alt="Open Abhijat Sarari's GitHub profile: his name, @ABHIJATSARARI username, member-since date, and live public repository, follower, star, and language totals in an animated space dashboard" width="100%" />
   </a>
 
   <p>
@@ -47,7 +47,7 @@
 
 <div align="center">
   <a href="https://abhijatsarari.github.io/">
-    <img src="systems.svg" alt="Technologies used across selected projects: Swift and AppKit for native macOS software; JavaScript and web technologies for interactive experiences; and Next.js, Vertex AI, and Firestore for an AI opportunity-recovery pipeline" width="100%" />
+    <img src="systems.svg" alt="Animated account-wide technology constellation showing languages detected from every original public repository, with byte share, repository coverage, and code volume per language" width="100%" />
   </a>
 </div>
 
