@@ -19,19 +19,28 @@
   </a>
 </div>
 
-## ✦ Selected work <a id="projects"></a>
+## ✦ Project orbit <a id="projects"></a>
 
 <div align="center">
-  <img src="projects.svg" alt="Slow-moving project carousel featuring MacWall, a native macOS wallpaper manager; Rin, an animated desktop companion; and Ghosted, an AI-driven opportunity recovery pipeline. The carousel loops every 32 seconds." width="100%" />
-  <sub>PREVIEW AUTO-ADVANCES SLOWLY · CHOOSE A PROJECT TO OPEN ITS REPOSITORY</sub>
+  <img src="projects.svg" alt="Two animated project rows moving in opposite directions, showcasing 12 projects: MacWall, Rin, Ghosted, Synesthesia AI, FarmIQ, Reso, ResiSync, Neurobridge, FIBO Parameter Visualizer, Chronos, Code to Documentary, and Grimoire. Ten are public; MacWall and Rin are private." width="100%" />
+  <sub>12 PROJECTS · 10 PUBLIC · 2 PRIVATE (OWNER ACCESS REQUIRED) · TWO SLOW, OPPOSING ROWS</sub>
   <br /><br />
-  <a href="https://github.com/ABHIJATSARARI/macwall"><img src="macwall-mark.svg" alt="MacWall's M-ribbon application mark" width="48" height="48" /></a>
-  <a href="https://github.com/ABHIJATSARARI/ai-desktop-companion"><img src="https://raw.githubusercontent.com/ABHIJATSARARI/ai-desktop-companion/main/assets/app-icon.png" alt="Rin desktop companion app icon" width="48" height="48" /></a>
-  <a href="https://github.com/ABHIJATSARARI/ghosted"><img src="https://raw.githubusercontent.com/ABHIJATSARARI/ghosted/main/src/app/favicon.ico" alt="Ghosted application icon" width="48" height="48" /></a>
-  <br />
-  <a href="https://github.com/ABHIJATSARARI/macwall"><img src="https://img.shields.io/badge/01%20MACWALL-OPEN%20REPOSITORY-102531?style=for-the-badge&logo=apple&logoColor=8BE9FD" alt="Open the MacWall repository" /></a>
-  <a href="https://github.com/ABHIJATSARARI/ai-desktop-companion"><img src="https://img.shields.io/badge/02%20RIN-OPEN%20REPOSITORY-21182D?style=for-the-badge&logo=github&logoColor=C4A7FF" alt="Open the Rin desktop companion repository" /></a>
-  <a href="https://github.com/ABHIJATSARARI/ghosted"><img src="https://img.shields.io/badge/03%20GHOSTED-OPEN%20REPOSITORY-102521?style=for-the-badge&logo=googlecloud&logoColor=63F5BF" alt="Open the Ghosted repository" /></a>
+  <strong>PUBLIC REPOSITORIES</strong><br />
+  <a href="https://github.com/ABHIJATSARARI/ghosted"><img src="https://img.shields.io/badge/GHOSTED-OPEN%20REPOSITORY-102521?style=for-the-badge&logo=googlecloud&logoColor=63F5BF" alt="Open Ghosted" /></a>
+  <a href="https://github.com/ABHIJATSARARI/Synesthesia-AI"><img src="https://img.shields.io/badge/SYNESTHESIA%20AI-OPEN%20REPOSITORY-21182D?style=for-the-badge&logo=android&logoColor=C4A7FF" alt="Open Synesthesia AI" /></a>
+  <a href="https://github.com/ABHIJATSARARI/FarmIQ"><img src="https://img.shields.io/badge/FARMIQ-OPEN%20REPOSITORY-102531?style=for-the-badge&logo=leaflet&logoColor=8BE9FD" alt="Open FarmIQ" /></a>
+  <a href="https://github.com/ABHIJATSARARI/Reso"><img src="https://img.shields.io/badge/RESO-OPEN%20REPOSITORY-21182D?style=for-the-badge&logo=webauthn&logoColor=FF9CCB" alt="Open Reso" /></a>
+  <a href="https://github.com/ABHIJATSARARI/resisync"><img src="https://img.shields.io/badge/RESISYNC-OPEN%20REPOSITORY-102521?style=for-the-badge&logo=github&logoColor=63F5BF" alt="Open ResiSync" /></a>
+  <a href="https://github.com/ABHIJATSARARI/neurobridge"><img src="https://img.shields.io/badge/NEUROBRIDGE-OPEN%20REPOSITORY-102531?style=for-the-badge&logo=neural&logoColor=8BE9FD" alt="Open Neurobridge" /></a>
+  <a href="https://github.com/ABHIJATSARARI/FIBO-Parameter-Visualizer"><img src="https://img.shields.io/badge/FIBO%20VISUALIZER-OPEN%20REPOSITORY-21182D?style=for-the-badge&logo=apachespark&logoColor=C4A7FF" alt="Open FIBO Parameter Visualizer" /></a>
+  <a href="https://github.com/ABHIJATSARARI/chronos"><img src="https://img.shields.io/badge/CHRONOS-OPEN%20REPOSITORY-102521?style=for-the-badge&logo=clockify&logoColor=63F5BF" alt="Open Chronos" /></a>
+  <a href="https://github.com/ABHIJATSARARI/code-to-documentary"><img src="https://img.shields.io/badge/CODE%20TO%20DOCUMENTARY-OPEN%20REPOSITORY-102531?style=for-the-badge&logo=youtube&logoColor=8BE9FD" alt="Open Code to Documentary" /></a>
+  <a href="https://github.com/ABHIJATSARARI/Grimoire--The-Contextual-OS"><img src="https://img.shields.io/badge/GRIMOIRE-OPEN%20REPOSITORY-21182D?style=for-the-badge&logo=bookstack&logoColor=C4A7FF" alt="Open Grimoire" /></a>
+  <br /><br />
+  <strong>PRIVATE BUILDS · OWNER ACCESS REQUIRED</strong><br />
+  <a href="https://github.com/ABHIJATSARARI/macwall"><img src="macwall-mark.svg" alt="Open private MacWall repository — MacWall M-ribbon mark" width="40" height="40" /></a>
+  <a href="https://github.com/ABHIJATSARARI/macwall"><img src="https://img.shields.io/badge/MACWALL-OWNER%20ACCESS-102531?style=for-the-badge&logo=apple&logoColor=8BE9FD" alt="Open private MacWall repository" /></a>
+  <a href="https://github.com/ABHIJATSARARI/ai-desktop-companion"><img src="https://img.shields.io/badge/RIN%20DESKTOP%20COMPANION-OWNER%20ACCESS-21182D?style=for-the-badge&logo=github&logoColor=C4A7FF" alt="Open private Rin desktop companion repository" /></a>
 </div>
 
 ## ✦ Technology constellation
