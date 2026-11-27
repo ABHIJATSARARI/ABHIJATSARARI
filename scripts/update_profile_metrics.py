@@ -66,6 +66,53 @@ def fetch_public_repositories() -> list[dict[str, object]]:
     raise RuntimeError(f"Repository pagination exceeded the {MAX_PAGES}-page safety limit")
 
 
+def fetch_language_data(
+    repositories: list[dict[str, object]],
+) -> tuple[Counter[str], Counter[str], dict[str, set[str]], int]:
+    language_bytes: Counter[str] = Counter()
+    language_repositories: Counter[str] = Counter()
+    repositories_by_language: dict[str, set[str]] = {}
+    repositories_with_language_data = 0
+
+    for repository in repositories:
+        repository_name = str(repository.get("full_name", "<unknown>"))
+        languages_url = repository.get("languages_url")
+        if not isinstance(languages_url, str) or not languages_url.startswith(
+            "https://api.github.com/repos/"
+        ):
+            raise RuntimeError(f"Repository {repository_name} has no valid languages_url")
+
+        result = fetch_json(languages_url)
+        if not isinstance(result, dict):
+            raise RuntimeError(f"GitHub returned invalid language data for {repository_name}")
+
+        repository_has_language_data = False
+        for language, size in result.items():
+            if (
+                not isinstance(language, str)
+                or not isinstance(size, int)
+                or isinstance(size, bool)
+                or size < 0
+            ):
+                raise RuntimeError(
+                    f"GitHub returned an invalid language byte count for {repository_name}"
+                )
+            if size:
+                language_bytes[language] += size
+                language_repositories[language] += 1
+                repositories_by_language.setdefault(language, set()).add(repository_name)
+                repository_has_language_data = True
+
+        repositories_with_language_data += int(repository_has_language_data)
+
+    return (
+        language_bytes,
+        language_repositories,
+        repositories_by_language,
+        repositories_with_language_data,
+    )
+
+
 def esc(value: object) -> str:
     return html.escape(str(value), quote=True)
 
@@ -79,7 +126,7 @@ def render_telemetry(metrics: dict[str, object], updated_at: str) -> str:
         ("PUBLIC REPOSITORIES", metrics["repositories"], "#8BE9FD"),
         ("STARS EARNED", metrics["stars"], "#C4A7FF"),
         ("FORKS", metrics["forks"], "#63F5BF"),
-        ("PRIMARY LANGUAGES", metrics["languages"], "#FF9CCB"),
+        ("LANGUAGES DETECTED", metrics["languages"], "#FF9CCB"),
     )
     card_svg = []
     for index, (label, value, color) in enumerate(cards):
@@ -98,7 +145,7 @@ def render_telemetry(metrics: dict[str, object], updated_at: str) -> str:
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="280" viewBox="0 0 1000 280" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Live GitHub public repository telemetry</title>
-  <desc id="desc">Refreshed {esc(updated_at)} from GitHub's REST API. Shows {format_count(int(metrics['repositories']))} original public repositories, {format_count(int(metrics['stars']))} stars, {format_count(int(metrics['forks']))} forks, and {format_count(int(metrics['languages']))} primary languages.</desc>
+  <desc id="desc">Refreshed {esc(updated_at)} from GitHub's REST API. Shows {format_count(int(metrics['repositories']))} original public repositories, {format_count(int(metrics['stars']))} stars, {format_count(int(metrics['forks']))} forks, and {format_count(int(metrics['languages']))} distinct languages found in repository language byte maps.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".56" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#8BE9FD" stop-opacity=".24"/><stop offset="1" stop-color="#8BE9FD" stop-opacity="0"/></radialGradient>
@@ -130,65 +177,120 @@ def render_telemetry(metrics: dict[str, object], updated_at: str) -> str:
 </svg>"""
 
 
-def render_languages(language_counts: Counter[str], repository_count: int, updated_at: str) -> str:
-    total = sum(language_counts.values())
-    ranked = sorted(language_counts.items(), key=lambda item: (-item[1], item[0].casefold()))
-    rows = ranked[:5]
-    other_count = sum(count for _, count in ranked[5:])
-    if other_count:
-        rows.append((f"Other ({len(ranked) - 5} languages)", other_count))
+def format_bytes(size: int) -> str:
+    value = float(size)
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if value < 1024 or unit == "TB":
+            return f"{value:.1f} {unit}" if unit != "B" else f"{int(value)} B"
+        value /= 1024
+    raise AssertionError("unreachable")
+
+
+def render_languages(
+    language_bytes: Counter[str],
+    language_repositories: Counter[str],
+    repositories_by_language: dict[str, set[str]],
+    repository_count: int,
+    repositories_with_language_data: int,
+    updated_at: str,
+) -> str:
+    total_bytes = sum(language_bytes.values())
+    ranked = sorted(language_bytes.items(), key=lambda item: (-item[1], item[0].casefold()))
+    language_count = len(ranked)
+    visible_languages = ranked[:7]
+    top_language_names = {language for language, _ in visible_languages}
+    other_bytes = sum(size for language, size in ranked if language not in top_language_names)
+    other_repository_count = len(
+        set().union(
+            *(
+                repo_names
+                for language, repo_names in repositories_by_language.items()
+                if language not in top_language_names
+            )
+        )
+    )
+    rows = [
+        (language, size, language_repositories[language])
+        for language, size in visible_languages
+    ]
+    if other_bytes:
+        rows.append(("All other languages", other_bytes, other_repository_count))
 
     if not rows:
-        rows = [("No language metadata", 0)]
+        rows = [("No language data found", 0, 0)]
+
+    stacked_segments = []
+    cumulative_x = 50.0
+    stacked_width = 900.0
+    for index, (language, size) in enumerate(ranked):
+        segment_width = stacked_width * size / total_bytes if total_bytes else 0
+        color = LANGUAGE_COLORS[index % len(LANGUAGE_COLORS)]
+        stacked_segments.append(
+            f'<rect class="segment" x="{cumulative_x:.3f}" y="91" width="{segment_width:.3f}" '
+            f'height="12" fill="{color}" style="animation-delay:{min(index * 45, 600)}ms"/>'
+        )
+        cumulative_x += segment_width
 
     row_svg = []
-    max_count = max((count for _, count in rows), default=0) or 1
-    for index, (language, count) in enumerate(rows):
-        y = 142 + index * 46
+    for index, (language, size, repo_count) in enumerate(rows):
+        y = 151 + index * 39
         color = LANGUAGE_COLORS[index % len(LANGUAGE_COLORS)]
-        width = round(390 * count / max_count) if count else 0
-        percentage = (100 * count / total) if total else 0
+        percentage = (100 * size / total_bytes) if total_bytes else 0
+        width = 250 * size / total_bytes if total_bytes else 0
         row_svg.append(
-            f'<text x="62" y="{y}" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" '
-            f'font-size="14">{esc(language)}</text>'
-            f'<rect x="318" y="{y - 13}" width="390" height="8" rx="4" fill="#17212E"/>'
-            f'<rect x="318" y="{y - 13}" width="{width}" height="8" rx="4" fill="{color}"/>'
-            f'<text x="734" y="{y}" fill="#AEBBCD" font-family="monospace" font-size="10">'
-            f'{count} repos · {percentage:.1f}%</text>'
+            f'<text x="54" y="{y}" fill="#DCE6F2" font-family="Arial,Helvetica,sans-serif" '
+            f'font-size="13">{esc(language)}</text>'
+            f'<rect x="252" y="{y - 11}" width="250" height="7" rx="3.5" fill="#17212E"/>'
+            f'<rect x="252" y="{y - 11}" width="{width:.2f}" height="7" rx="3.5" fill="{color}"/>'
+            f'<text x="520" y="{y}" fill="#B8C6D9" font-family="monospace" font-size="9">'
+            f'{percentage:.1f}%</text>'
+            f'<text x="590" y="{y}" fill="#91A2B8" font-family="monospace" font-size="8">'
+            f'{repo_count} {"repo" if repo_count == 1 else "repos"}</text>'
+            f'<text x="792" y="{y}" text-anchor="end" fill="#718097" font-family="monospace" font-size="8">'
+            f'{format_bytes(size)}</text>'
         )
 
-    language_total = sum(language_counts.values())
-    language_count = len(language_counts)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" fill="none" role="img" aria-labelledby="title desc">
-  <title id="title">Language matrix from public repositories</title>
-  <desc id="desc">Primary language by repository count across {format_count(repository_count)} original public repositories. {format_count(language_total)} repositories have language metadata across {language_count} languages. Refreshed {esc(updated_at)}.</desc>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Repository language fingerprint by source bytes</title>
+  <desc id="desc">GitHub language byte totals across {format_count(repository_count)} original public repositories, with language percentages, repository prevalence, and byte counts. Found {language_count} distinct languages in {format_count(repositories_with_language_data)} repositories. Refreshed {esc(updated_at)}.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".58" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#C4A7FF" stop-opacity=".2"/><stop offset="1" stop-color="#C4A7FF" stop-opacity="0"/></radialGradient>
     <style>
       @keyframes orbit{{to{{transform:rotate(360deg)}}}}
-      @keyframes trace{{to{{stroke-dashoffset:-120}}}}
-      .orbit{{transform-box:view-box;transform-origin:900px 245px;animation:orbit 44s linear infinite}}
-      .trace{{stroke-dasharray:8 10;animation:trace 14s linear infinite}}
-      @media(prefers-reduced-motion:reduce){{.orbit,.trace{{animation:none}}}}
+      @keyframes sweep{{to{{stroke-dashoffset:-160}}}}
+      @keyframes appear{{from{{opacity:.3;transform:scaleX(0)}}to{{opacity:1;transform:scaleX(1)}}}}
+      @keyframes breathe{{0%,100%{{opacity:.25}}50%{{opacity:.7}}}}
+      .orbit{{transform-box:view-box;transform-origin:892px 286px;animation:orbit 48s linear infinite}}
+      .segment{{transform-box:fill-box;transform-origin:left;animation:appear 1.2s cubic-bezier(.2,.8,.2,1) both}}
+      .sweep{{stroke-dasharray:5 8;animation:sweep 18s linear infinite}}
+      .glow{{animation:breathe 6s ease-in-out infinite}}
+      @media(prefers-reduced-motion:reduce){{.orbit,.segment,.sweep,.glow{{animation:none}}}}
     </style>
   </defs>
-  <rect width="1000" height="430" rx="22" fill="url(#bg)"/>
-  <rect x="1" y="1" width="998" height="428" rx="21" stroke="#8BE9FD" stroke-opacity=".22"/>
-  <path d="M0 58h1000" stroke="#8BE9FD" stroke-opacity=".16"/>
-  <text x="36" y="37" fill="#8BE9FD" font-family="monospace" font-size="11" letter-spacing="1.8">LANGUAGE MATRIX  /  PUBLIC REPOSITORIES</text>
+  <rect width="1000" height="510" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="998" height="508" rx="21" stroke="#8BE9FD" stroke-opacity=".22"/>
+  <path d="M0 59h1000" stroke="#8BE9FD" stroke-opacity=".16"/>
+  <text x="36" y="37" fill="#8BE9FD" font-family="monospace" font-size="11" letter-spacing="1.8">LANGUAGE FINGERPRINT  /  CODE COMPOSITION</text>
   <text x="962" y="37" text-anchor="end" fill="#8492A8" font-family="monospace" font-size="8">UPDATED {esc(updated_at)}</text>
-  <text x="62" y="93" fill="#A8B6C8" font-family="monospace" font-size="9" letter-spacing="1">PRIMARY LANGUAGE · SHARE OF REPOSITORIES WITH LANGUAGE DATA</text>
+  <text x="51" y="80" fill="#A8B6C8" font-family="monospace" font-size="8" letter-spacing=".8">BYTE SHARE ACROSS ALL REPOSITORIES</text>
+  {''.join(stacked_segments)}
+  <path d="M50 119h900" stroke="#8BE9FD" stroke-opacity=".1"/>
+  <text x="54" y="135" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".7">LANGUAGE</text>
+  <text x="252" y="135" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".7">DISTRIBUTION</text>
+  <text x="520" y="135" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".7">BYTE SHARE</text>
+  <text x="590" y="135" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".7">REPOSITORIES</text>
+  <text x="792" y="135" text-anchor="end" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".7">SOURCE BYTES</text>
   {''.join(row_svg)}
-  <circle cx="900" cy="245" r="82" fill="url(#glow)"/>
-  <circle cx="900" cy="245" r="61" stroke="#8BE9FD" stroke-opacity=".2"/>
-  <circle cx="900" cy="245" r="45" stroke="#C4A7FF" stroke-opacity=".28" stroke-dasharray="3 7"/>
-  <circle cx="900" cy="245" r="27" fill="#101A29" stroke="#8BE9FD" stroke-opacity=".45"/>
-  <text x="900" y="242" text-anchor="middle" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700">{language_count}</text>
-  <text x="900" y="260" text-anchor="middle" fill="#91A2B8" font-family="monospace" font-size="7" letter-spacing=".6">LANGUAGES</text>
-  <g class="orbit"><circle cx="961" cy="245" r="4" fill="#8BE9FD"/></g>
-  <path class="trace" d="M846 344h108" stroke="#C4A7FF" stroke-opacity=".65"/>
-  <text x="36" y="407" fill="#718097" font-family="monospace" font-size="8" letter-spacing=".7">COUNTS ARE BY REPOSITORY PRIMARY LANGUAGE, NOT SOURCE-CODE BYTES · {format_count(repository_count)} PUBLIC REPOSITORIES</text>
+  <circle class="glow" cx="892" cy="326" r="72" fill="url(#glow)"/>
+  <circle cx="892" cy="326" r="56" stroke="#8BE9FD" stroke-opacity=".18"/>
+  <circle cx="892" cy="326" r="40" stroke="#C4A7FF" stroke-opacity=".3" stroke-dasharray="3 7"/>
+  <circle cx="892" cy="326" r="25" fill="#101A29" stroke="#8BE9FD" stroke-opacity=".45"/>
+  <text x="892" y="323" text-anchor="middle" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700">{language_count}</text>
+  <text x="892" y="339" text-anchor="middle" fill="#91A2B8" font-family="monospace" font-size="6" letter-spacing=".5">LANGS</text>
+  <g class="orbit"><circle cx="948" cy="326" r="4" fill="#8BE9FD"/></g>
+  <path class="sweep" d="M841 390h102" stroke="#C4A7FF" stroke-opacity=".7"/>
+  <text x="36" y="477" fill="#718097" font-family="monospace" font-size="8" letter-spacing=".6">LANGUAGE BYTES ARE GITHUB'S CODE-COMPOSITION ESTIMATE · {format_count(repositories_with_language_data)} OF {format_count(repository_count)} REPOSITORIES CONTAIN DETECTED CODE</text>
 </svg>"""
 
 
@@ -199,28 +301,36 @@ def write_svg(path: Path, content: str) -> None:
 
 def main() -> None:
     repositories = fetch_public_repositories()
-    language_counts: Counter[str] = Counter(
-        str(language)
-        for repository in repositories
-        if (language := repository.get("language"))
-    )
+    (
+        language_bytes,
+        language_repositories,
+        repositories_by_language,
+        repositories_with_language_data,
+    ) = fetch_language_data(repositories)
     metrics = {
         "repositories": len(repositories),
         "stars": sum(int(repository.get("stargazers_count", 0)) for repository in repositories),
         "forks": sum(int(repository.get("forks_count", 0)) for repository in repositories),
-        "languages": len(language_counts),
+        "languages": len(language_bytes),
     }
     updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
 
     write_svg(ROOT / "telemetry.svg", render_telemetry(metrics, updated_at))
     write_svg(
         ROOT / "language-matrix.svg",
-        render_languages(language_counts, len(repositories), updated_at),
+        render_languages(
+            language_bytes,
+            language_repositories,
+            repositories_by_language,
+            len(repositories),
+            repositories_with_language_data,
+            updated_at,
+        ),
     )
     print(
         f"Updated public telemetry: {metrics['repositories']} repositories, "
         f"{metrics['stars']} stars, {metrics['forks']} forks, "
-        f"{metrics['languages']} primary languages."
+        f"{metrics['languages']} distinct languages in repository language byte maps."
     )
 
 

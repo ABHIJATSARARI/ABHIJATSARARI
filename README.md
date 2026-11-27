@@ -56,9 +56,9 @@
 <div align="center">
   <img src="telemetry.svg" alt="Animated profile telemetry generated from GitHub's public repository API, showing live counts of original public repositories, stars, forks, and primary languages" width="100%" />
   <br /><br />
-  <img src="language-matrix.svg" alt="Animated language distribution from GitHub's public repository API, counted by each repository's primary language" width="100%" />
+  <img src="language-matrix.svg" alt="Animated code-language composition aggregated from GitHub's per-repository language byte fields, showing byte share, repository prevalence, and total bytes" width="100%" />
   <br /><br />
-  <sub>DAILY SNAPSHOT · PUBLIC, ORIGINAL REPOSITORIES ONLY · DATA FROM THE GITHUB REST API</sub>
+  <sub>DAILY SNAPSHOT · LANGUAGE BYTE BREAKDOWN FROM EACH PUBLIC REPOSITORY · DATA FROM THE GITHUB REST API</sub>
 </div>
 
 ## ✦ Open channel <a id="contact"></a>
