@@ -210,7 +210,7 @@ def main() -> None:
         "forks": sum(int(repository.get("forks_count", 0)) for repository in repositories),
         "languages": len(language_counts),
     }
-    updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
 
     write_svg(ROOT / "telemetry.svg", render_telemetry(metrics, updated_at))
     write_svg(
