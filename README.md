@@ -21,18 +21,13 @@
 
 ## ✦ Selected work <a id="projects"></a>
 
-Each panel is a direct portal to its own repository. Open a card to explore its source, setup, and details.
-
 <div align="center">
-  <a href="https://github.com/ABHIJATSARARI/macwall">
-    <img src="project-macwall.svg" alt="Open the MacWall repository: a native macOS wallpaper manager for desktop, lock screen, screen savers, and live video wallpapers" width="100%" />
-  </a>
-  <a href="https://github.com/ABHIJATSARARI/ai-desktop-companion">
-    <img src="project-rin.svg" alt="Open the Rin desktop companion repository: a native macOS character with cursor-aware expressions, interactions, and idle animations" width="100%" />
-  </a>
-  <a href="https://github.com/ABHIJATSARARI/ghosted">
-    <img src="project-ghosted.svg" alt="Open the Ghosted repository: an autonomous opportunity-recovery pipeline with CRM and agent runtime" width="100%" />
-  </a>
+  <img src="projects.svg" alt="Slow-moving project carousel featuring MacWall, a native macOS wallpaper manager; Rin, an animated desktop companion; and Ghosted, an AI-driven opportunity recovery pipeline. The carousel loops every 32 seconds." width="100%" />
+  <sub>PREVIEW AUTO-ADVANCES SLOWLY · CHOOSE A PROJECT TO OPEN ITS REPOSITORY</sub>
+  <br /><br />
+  <a href="https://github.com/ABHIJATSARARI/macwall"><img src="https://img.shields.io/badge/01%20MACWALL-OPEN%20REPOSITORY-102531?style=for-the-badge&logo=apple&logoColor=8BE9FD" alt="Open the MacWall repository" /></a>
+  <a href="https://github.com/ABHIJATSARARI/ai-desktop-companion"><img src="https://img.shields.io/badge/02%20RIN-OPEN%20REPOSITORY-21182D?style=for-the-badge&logo=github&logoColor=C4A7FF" alt="Open the Rin desktop companion repository" /></a>
+  <a href="https://github.com/ABHIJATSARARI/ghosted"><img src="https://img.shields.io/badge/03%20GHOSTED-OPEN%20REPOSITORY-102521?style=for-the-badge&logo=googlecloud&logoColor=63F5BF" alt="Open the Ghosted repository" /></a>
 </div>
 
 ## ✦ Technology constellation
