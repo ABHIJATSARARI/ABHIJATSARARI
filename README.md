@@ -56,13 +56,13 @@
 <div align="center">
   <img src="telemetry.svg" alt="Animated deep-space telemetry console introducing live GitHub profile statistics, contribution streak, language mix, and achievements below; decorative waveform does not represent numeric data" width="100%" />
   <br /><br />
-  <img src="https://github-readme-stats.vercel.app/api?username=ABHIJATSARARI&show_icons=true&hide_border=true&bg_color=080B12&title_color=8BE9FD&text_color=C9D4E5&icon_color=C4A7FF&rank_icon=github" alt="Live GitHub profile statistics" width="49%" />
-  <img src="https://streak-stats.demolab.com?user=ABHIJATSARARI&hide_border=true&background=080B12&ring=8BE9FD&fire=C4A7FF&currStreakLabel=8BE9FD&sideLabels=C9D4E5&dates=738199" alt="Live GitHub contribution streak" width="49%" />
+  <img src="https://github-readme-stats.vercel.app/api?username=ABHIJATSARARI&custom_title=PROFILE%20TELEMETRY&show_icons=true&hide_border=true&hide_rank=true&bg_color=080B12&title_color=8BE9FD&text_color=C9D4E5&icon_color=C4A7FF&border_radius=18" alt="Live GitHub profile statistics in the space-themed profile palette" width="49%" />
+  <img src="https://streak-stats.demolab.com?user=ABHIJATSARARI&hide_border=true&background=080B12&ring=8BE9FD&fire=C4A7FF&currStreakLabel=8BE9FD&currStreakNum=8BE9FD&sideLabels=AAB8C9&sideNums=C9D4E5&dates=718097&stroke=1B2737" alt="Live GitHub contribution streak in high-contrast cyan and violet" width="49%" />
 </div>
 
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=ABHIJATSARARI&layout=compact&hide_border=true&bg_color=080B12&title_color=8BE9FD&text_color=C9D4E5" alt="Most-used languages from public repositories" width="49%" />
-  <img src="https://github-profile-trophy.vercel.app/?username=ABHIJATSARARI&theme=darkhub&no-frame=true&no-bg=true&margin-w=8&column=4" alt="GitHub profile achievements" width="49%" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=ABHIJATSARARI&custom_title=LANGUAGE%20MATRIX&layout=compact&hide_border=true&bg_color=080B12&title_color=8BE9FD&text_color=C9D4E5&langs_count=6&card_width=495&border_radius=18" alt="Most-used languages from public repositories, shown in a compact themed language matrix" width="49%" />
+  <a href="https://github.com/ABHIJATSARARI?tab=repositories"><img src="archive.svg" alt="Explore the themed project archive: 12 featured builds, 10 public and 2 private" width="49%" /></a>
 </div>
 
 ## ✦ Open channel <a id="contact"></a>
