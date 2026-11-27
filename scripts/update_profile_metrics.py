@@ -6,6 +6,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,69 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE_SIZE = 100
 MAX_PAGES = 10
 LANGUAGE_COLORS = ("#8BE9FD", "#C4A7FF", "#63F5BF", "#FF9CCB", "#FFCA72", "#6FA8FF")
+PRIVATE_DESKTOP_PROJECTS = ("MacWall", "Rin Desktop Companion")
+CATEGORY_DEFINITIONS = (
+    {
+        "title": "Applied AI",
+        "description": "Agents, recommendations & practical intelligence",
+        "terms": ("ai", "machine learning", "deep learning", "gemini", "vertex ai", "autonomous"),
+        "languages": (),
+        "featured": ("ghosted", "FarmIQ", "Synesthesia-AI"),
+        "private": (),
+        "color": "#8BE9FD",
+        "icon": '<circle cx="0" cy="0" r="3"/><circle cx="15" cy="-7" r="2.5"/><circle cx="15" cy="7" r="2.5"/><path d="m3-1 9-5M3 1l9 5" fill="none"/>',
+    },
+    {
+        "title": "Data Science & Notebooks",
+        "description": "Exploration, prediction & notebook experiments",
+        "terms": ("data science", "data analysis", "data analytics", "data engineering", "prediction", "notebook", "dataset", "climate data"),
+        "languages": ("jupyter notebook",),
+        "featured": ("Data-Science-Project-with-Python", "Natural-Disaster-Prediction-in-R", "data_engineering"),
+        "private": (),
+        "color": "#C4A7FF",
+        "icon": '<path d="M-9 8V-3h4V8m3 0v-8h4v8m3 0V-8h4V8" fill="none"/>',
+    },
+    {
+        "title": "Mobile Apps",
+        "description": "Android apps & mobile-first experiences",
+        "terms": ("android", "mobile app", "mobile application", "ios", "whatsapp"),
+        "languages": (),
+        "featured": ("Synesthesia-AI", "Clima-AI", "FarmIQ"),
+        "private": (),
+        "color": "#63F5BF",
+        "icon": '<rect x="-7" y="-11" width="14" height="22" rx="3" fill="none"/><path d="M-2 7h4" fill="none"/>',
+    },
+    {
+        "title": "Desktop Software",
+        "description": "Native desktop tools & desktop companions",
+        "terms": ("desktop", "macos", "mac os", "native mac", "menu bar"),
+        "languages": (),
+        "featured": (),
+        "private": PRIVATE_DESKTOP_PROJECTS,
+        "color": "#FF9CCB",
+        "icon": '<rect x="-10" y="-8" width="20" height="14" rx="2" fill="none"/><path d="M-5 10h10m-5-4v4" fill="none"/>',
+    },
+    {
+        "title": "Web Applications",
+        "description": "Web products, platforms & dashboards",
+        "terms": ("web app", "web application", "web based", "web/app", "website", "platform", "dashboard", "next.js", "websocket"),
+        "languages": (),
+        "featured": ("ghosted", "resisync", "neurobridge", "Grimoire--The-Contextual-OS"),
+        "private": (),
+        "color": "#FFCA72",
+        "icon": '<rect x="-10" y="-8" width="20" height="16" rx="2" fill="none"/><path d="M-10-3h20m-15-2h1m3 0h1" fill="none"/>',
+    },
+    {
+        "title": "Interactive Web",
+        "description": "Visualizers, simulations & playful interfaces",
+        "terms": ("interactive", "playground", "visualizer", "visualization", "simulation", "timeline", "real time", "realtime", "game", "puzzle", "visual", "cinematic experience"),
+        "languages": (),
+        "featured": ("FIBO-Parameter-Visualizer", "SynthCity", "404-City", "chronos", "code-to-documentary"),
+        "private": (),
+        "color": "#6FA8FF",
+        "icon": '<path d="M-10 5 0-7l10 12M-10 5h20" fill="none"/><circle cx="-10" cy="5" r="2"/><circle cy="-7" r="2"/><circle cx="10" cy="5" r="2"/>',
+    },
+)
 
 
 def fetch_json(url: str) -> object:
@@ -201,102 +265,173 @@ def render_header(
 </svg>"""
 
 
-def render_systems(
-    language_bytes: Counter[str],
-    language_repositories: Counter[str],
-    repositories_by_language: dict[str, set[str]],
-    repository_count: int,
-    updated_at: str,
-) -> str:
-    total_bytes = sum(language_bytes.values())
-    ranked = sorted(language_bytes.items(), key=lambda item: (-item[1], item[0].casefold()))
-    language_count = len(ranked)
-    visible_languages = ranked[:11]
-    top_language_names = {language for language, _ in visible_languages}
-    other_languages = [
-        (language, size)
-        for language, size in ranked
-        if language not in top_language_names
-    ]
-    other_bytes = sum(size for _, size in other_languages)
-    other_repositories = set().union(
-        *(
-            repo_names
-            for language, repo_names in repositories_by_language.items()
-            if language not in top_language_names
-        )
-    )
-    nodes = [(language, size, language_repositories[language]) for language, size in visible_languages]
-    if other_bytes:
-        nodes.append(
-            (
-                f"Other · {len(other_languages)} "
-                f"{'language' if len(other_languages) == 1 else 'languages'}",
-                other_bytes,
-                len(other_repositories),
+def classify_project_categories(
+    repositories: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    categories = []
+    for definition in CATEGORY_DEFINITIONS:
+        terms = tuple(str(term) for term in definition["terms"])
+        accepted_languages = {
+            str(language).casefold() for language in definition["languages"]
+        }
+        matches = []
+        for repository in repositories:
+            name = str(repository.get("name", ""))
+            topics = repository.get("topics", [])
+            if not isinstance(topics, list):
+                topics = []
+            searchable = " ".join(
+                [
+                    name,
+                    str(repository.get("description") or ""),
+                    str(repository.get("language") or ""),
+                    *(str(topic) for topic in topics),
+                ]
+            )
+            normalized = f" {re.sub(r'[^a-z0-9+]+', ' ', searchable.casefold()).strip()} "
+            has_language_match = str(repository.get("language") or "").casefold() in accepted_languages
+            has_term_match = any(
+                f" {re.sub(r'[^a-z0-9+]+', ' ', term.casefold()).strip()} " in normalized
+                for term in terms
+            )
+            if has_language_match or has_term_match:
+                matches.append(repository)
+
+        by_name = {str(repo.get("name", "")).casefold(): repo for repo in matches}
+        ordered_matches = [
+            by_name[name.casefold()]
+            for name in definition["featured"]
+            if name.casefold() in by_name
+        ]
+        ordered_names = {str(repo.get("name", "")).casefold() for repo in ordered_matches}
+        ordered_matches.extend(
+            sorted(
+                (
+                    repo for repo in matches
+                    if str(repo.get("name", "")).casefold() not in ordered_names
+                ),
+                key=lambda repo: (
+                    -int(repo.get("stargazers_count", 0)),
+                    str(repo.get("name", "")).casefold(),
+                ),
             )
         )
+        private_projects = list(definition["private"])
+        categories.append(
+            {
+                **definition,
+                "public_projects": ordered_matches,
+                "private_projects": private_projects,
+                "count": len(ordered_matches) + len(private_projects),
+            }
+        )
+    return categories
 
-    node_svg = []
-    for index, (language, size, repo_count) in enumerate(nodes):
-        column = index % 4
-        row = index // 4
-        x = 40 + column * 240
-        y = 116 + row * 104
-        color = LANGUAGE_COLORS[index % len(LANGUAGE_COLORS)]
-        share = (size / total_bytes) if total_bytes else 0
-        percentage = share * 100
-        bar_width = 180 * share
-        node_svg.append(
-            f'<g class="node" style="animation-delay:-{(index % 5) * 0.7:.1f}s">'
-            f'<rect x="{x}" y="{y}" width="220" height="82" rx="13" fill="#0A101A" '
+
+def display_project_name(repository: dict[str, object]) -> str:
+    name = str(repository.get("name", ""))
+    known_names = {
+        "ghosted": "Ghosted",
+        "farmiq": "FarmIQ",
+        "synesthesia-ai": "Synesthesia AI",
+        "data-science-project-with-python": "Data Science Project",
+        "natural-disaster-prediction-in-r": "Disaster Prediction",
+        "data_engineering": "Data Engineering",
+        "clima-ai": "Clima AI",
+        "resisync": "ResiSync",
+        "neurobridge": "Neurobridge",
+        "grimoire--the-contextual-os": "Grimoire",
+        "fibo-parameter-visualizer": "FIBO Visualizer",
+        "synthcity": "SynthCity",
+        "404-city": "404 City",
+        "chronos": "Chronos",
+        "code-to-documentary": "Code to Documentary",
+    }
+    return known_names.get(name.casefold(), re.sub(r"[-_]+", " ", name).strip())
+
+
+def render_systems(
+    repositories: list[dict[str, object]],
+    updated_at: str,
+) -> str:
+    categories = classify_project_categories(repositories)
+    maximum_count = max((int(category["count"]) for category in categories), default=1) or 1
+    category_svg = []
+    for index, category in enumerate(categories):
+        column = index % 3
+        row = index // 3
+        x = 38 + column * 308
+        y = 116 + row * 154
+        color = str(category["color"])
+        count = int(category["count"])
+        count_label = f"{count} {'BUILD' if count == 1 else 'BUILDS'}"
+        private_count = len(category["private_projects"])
+        if private_count:
+            count_label += f" · {private_count} PRIVATE"
+
+        examples = [
+            display_project_name(project)
+            for project in category["public_projects"][:2]
+        ]
+        examples.extend(category["private_projects"][: 2 - len(examples)])
+        example_label = "  ·  ".join(examples) if examples else "More projects in the public profile"
+        bar_width = 248 * count / maximum_count
+        icon = str(category["icon"])
+        category_svg.append(
+            f'<g class="category" style="animation-delay:-{(index % 6) * 0.65:.2f}s">'
+            f'<rect x="{x}" y="{y}" width="292" height="136" rx="15" fill="#0A101A" '
             f'stroke="{color}" stroke-opacity=".24"/>'
-            f'<circle class="nodeGlow" cx="{x + 18}" cy="{y + 22}" r="8" fill="{color}" fill-opacity=".18"/>'
-            f'<circle cx="{x + 18}" cy="{y + 22}" r="3" fill="{color}"/>'
-            f'<text x="{x + 32}" y="{y + 26}" fill="#E8F0FB" font-family="Arial,Helvetica,sans-serif" '
-            f'font-size="12" font-weight="700">{esc(language)}</text>'
-            f'<text x="{x + 18}" y="{y + 48}" fill="#91A2B8" font-family="monospace" font-size="8">'
-            f'{repo_count} {"repo" if repo_count == 1 else "repos"} · {percentage:.1f}%</text>'
-            f'<text x="{x + 202}" y="{y + 48}" text-anchor="end" fill="#718097" '
-            f'font-family="monospace" font-size="8">{format_bytes(size)}</text>'
-            f'<rect x="{x + 18}" y="{y + 61}" width="184" height="4" rx="2" fill="#17212E"/>'
-            f'<rect class="meter" x="{x + 18}" y="{y + 61}" width="{184 * share:.2f}" height="4" '
-            f'rx="2" fill="{color}"/></g>'
+            f'<circle class="halo" cx="{x + 25}" cy="{y + 26}" r="18" fill="{color}" fill-opacity=".08"/>'
+            f'<g transform="translate({x + 25} {y + 26})" stroke="{color}" stroke-width="1.5" '
+            f'stroke-linecap="round" stroke-linejoin="round" fill="{color}">{icon}</g>'
+            f'<text x="{x + 50}" y="{y + 25}" fill="#EAF2FC" font-family="Arial,Helvetica,sans-serif" '
+            f'font-size="13" font-weight="700">{esc(category["title"])}</text>'
+            f'<text x="{x + 50}" y="{y + 43}" fill="{color}" font-family="monospace" '
+            f'font-size="8" letter-spacing=".5">{esc(count_label)}</text>'
+            f'<text x="{x + 18}" y="{y + 68}" fill="#AEBBCD" font-family="Arial,Helvetica,sans-serif" '
+            f'font-size="10">{esc(category["description"])}</text>'
+            f'<rect x="{x + 18}" y="{y + 80}" width="248" height="3" rx="1.5" fill="#17212E"/>'
+            f'<rect class="meter" x="{x + 18}" y="{y + 80}" width="{bar_width:.2f}" height="3" '
+            f'rx="1.5" fill="{color}"/>'
+            f'<text x="{x + 18}" y="{y + 101}" fill="#718097" font-family="monospace" '
+            f'font-size="7" letter-spacing=".5">SELECTED BUILDS</text>'
+            f'<text x="{x + 18}" y="{y + 119}" fill="#D2DCE8" font-family="Arial,Helvetica,sans-serif" '
+            f'font-size="9">{esc(example_label)}</text></g>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" fill="none" role="img" aria-labelledby="title desc">
-  <title id="title">Technology constellation — {esc(USERNAME)} account language data</title>
-  <desc id="desc">A live visualization of {language_count} languages detected from GitHub's per-repository language byte maps across {format_count(repository_count)} original public repositories. Each node shows the share of total code bytes, byte volume, and repository count. Refreshed {esc(updated_at)}.</desc>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Technology constellation — project domains from {esc(USERNAME)}'s repositories</title>
+  <desc id="desc">Six overlapping project categories derived from repository descriptions, topics, and project metadata: Applied AI, Data Science and Notebooks, Mobile Apps, Desktop Software, Web Applications, and Interactive Web. Counts include two known private desktop builds. Data refreshed {esc(updated_at)}.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="470" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".58" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="460" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".58" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#8BE9FD" stop-opacity=".2"/><stop offset="1" stop-color="#8BE9FD" stop-opacity="0"/></radialGradient>
     <style>
       @keyframes orbit{{to{{transform:rotate(360deg)}}}}
       @keyframes float{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-2px)}}}}
       @keyframes pulse{{0%,100%{{opacity:.3}}50%{{opacity:.8}}}}
       @keyframes grow{{from{{transform:scaleX(0);opacity:.5}}to{{transform:scaleX(1);opacity:1}}}}
-      .orbit{{transform-box:view-box;transform-origin:933px 78px;animation:orbit 48s linear infinite}}
-      .node{{transform-box:view-box;animation:float 7s ease-in-out infinite}}
-      .nodeGlow{{animation:pulse 5s ease-in-out infinite}}
+      .orbit{{transform-box:view-box;transform-origin:930px 77px;animation:orbit 48s linear infinite}}
+      .category{{transform-box:view-box;animation:float 7s ease-in-out infinite}}
+      .halo{{animation:pulse 5s ease-in-out infinite}}
       .meter{{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}}
-      @media(prefers-reduced-motion:reduce){{.orbit,.node,.nodeGlow,.meter{{animation:none}}}}
+      @media(prefers-reduced-motion:reduce){{.orbit,.category,.halo,.meter{{animation:none}}}}
     </style>
   </defs>
-  <rect width="1000" height="470" rx="22" fill="url(#bg)"/>
-  <rect x="1" y="1" width="998" height="468" rx="21" stroke="#8BE9FD" stroke-opacity=".22"/>
+  <rect width="1000" height="460" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="998" height="458" rx="21" stroke="#8BE9FD" stroke-opacity=".22"/>
   <path d="M0 56h1000" stroke="#8BE9FD" stroke-opacity=".16"/>
   <text x="36" y="35" fill="#8BE9FD" font-family="monospace" font-size="11" letter-spacing="1.6">TECHNOLOGY CONSTELLATION  /  @{esc(USERNAME)}</text>
-  <text x="965" y="35" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="8" letter-spacing=".7">{language_count} LANGUAGES · {format_count(repository_count)} PUBLIC BUILDS</text>
-  <text x="40" y="83" fill="#F0F5FC" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700">A wider view of what the repositories are made of.</text>
-  <text x="40" y="100" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".65">BYTE SHARE · REPOSITORY COVERAGE · DETECTED CODE VOLUME</text>
-  <circle cx="933" cy="78" r="35" fill="url(#glow)"/>
-  <circle cx="933" cy="78" r="22" stroke="#8BE9FD" stroke-opacity=".2"/>
-  <circle cx="933" cy="78" r="14" fill="#101A29" stroke="#C4A7FF" stroke-opacity=".45"/>
-  <text x="933" y="81" text-anchor="middle" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700">{language_count}</text>
-  <g class="orbit"><circle cx="955" cy="78" r="2.5" fill="#8BE9FD"/></g>
-  {''.join(node_svg)}
-  <path d="M40 438h920" stroke="#8BE9FD" stroke-opacity=".14"/>
-  <text x="40" y="455" fill="#718097" font-family="monospace" font-size="8" letter-spacing=".6">SOURCE: GITHUB LANGUAGE BYTE MAPS · {format_count(repository_count)} ORIGINAL PUBLIC REPOSITORIES · {format_bytes(total_bytes)} DETECTED</text>
+  <text x="965" y="35" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="8" letter-spacing=".7">{format_count(len(repositories))} PUBLIC REPOSITORIES</text>
+  <text x="40" y="84" fill="#F0F5FC" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700">Six domains. One curious builder.</text>
+  <text x="40" y="101" fill="#8291A7" font-family="monospace" font-size="8" letter-spacing=".65">PROJECT CATEGORIES · SOME BUILDS BELONG TO MORE THAN ONE DOMAIN</text>
+  <circle cx="930" cy="78" r="34" fill="url(#glow)"/>
+  <circle cx="930" cy="78" r="22" stroke="#8BE9FD" stroke-opacity=".2"/>
+  <circle cx="930" cy="78" r="14" fill="#101A29" stroke="#C4A7FF" stroke-opacity=".45"/>
+  <text x="930" y="81" text-anchor="middle" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700">06</text>
+  <g class="orbit"><circle cx="952" cy="78" r="2.5" fill="#8BE9FD"/></g>
+  {''.join(category_svg)}
+  <path d="M40 437h920" stroke="#8BE9FD" stroke-opacity=".14"/>
+  <text x="40" y="452" fill="#718097" font-family="monospace" font-size="8" letter-spacing=".6">CLASSIFIED FROM REPOSITORY DESCRIPTIONS, TOPICS &amp; PROJECT SIGNALS · INCLUDES 2 OWNER-ACCESS DESKTOP BUILDS</text>
 </svg>"""
 
 
@@ -499,13 +634,7 @@ def main() -> None:
     write_svg(ROOT / "header.svg", render_header(profile, metrics))
     write_svg(
         ROOT / "systems.svg",
-        render_systems(
-            language_bytes,
-            language_repositories,
-            repositories_by_language,
-            len(repositories),
-            updated_at,
-        ),
+        render_systems(repositories, updated_at),
     )
     write_svg(
         ROOT / "language-matrix.svg",

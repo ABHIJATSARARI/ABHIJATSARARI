@@ -98,25 +98,57 @@ class AccountAndConstellationTests(unittest.TestCase):
         self.assertIn("PUBLIC REPOS", svg)
         self.assertIn('font-size="48" font-weight="700"', svg)
 
-    def test_constellation_shows_ranked_language_data_and_other_languages(self):
-        byte_totals = Counter({f"Language {index}": 200 - index for index in range(12)})
-        repo_counts = Counter({language: 1 for language in byte_totals})
-        repos_by_language = {language: {f"repo-{index}"} for index, language in enumerate(byte_totals)}
-
-        svg = metrics.render_systems(
-            byte_totals,
-            repo_counts,
-            repos_by_language,
-            repository_count=12,
-            updated_at="2026-11-27 UTC",
-        )
-
+    def test_constellation_groups_projects_into_overlapping_domains(self):
+        repositories = [
+            {
+                "name": "ghosted",
+                "description": "AI-driven opportunity recovery pipeline built with Next.js",
+            },
+            {
+                "name": "Data-Science-Project-with-Python",
+                "description": "",
+                "language": "Jupyter Notebook",
+            },
+            {
+                "name": "Synesthesia-AI",
+                "description": "Offline Android app using Edge AI",
+            },
+            {
+                "name": "SynthCity",
+                "description": "A web-based playground for visual music",
+            },
+            {
+                "name": "FIBO-Parameter-Visualizer",
+                "description": "Real-time interactive visualizer",
+            },
+        ]
+        categories = {
+            str(category["title"]): int(category["count"])
+            for category in metrics.classify_project_categories(repositories)
+        }
+        svg = metrics.render_systems(repositories, "2026-11-27 UTC")
         root = ET.fromstring(svg)
-        nodes = root.findall(".//{http://www.w3.org/2000/svg}g[@class='node']")
-        self.assertEqual(len(nodes), 12)
-        self.assertIn("12 LANGUAGES", svg)
-        self.assertIn("Other · 1 language", svg)
-        self.assertIn("SOURCE: GITHUB LANGUAGE BYTE MAPS", svg)
+        cards = root.findall(".//{http://www.w3.org/2000/svg}g[@class='category']")
+        self.assertEqual(len(cards), 6)
+        self.assertEqual(
+            categories,
+            {
+                "Applied AI": 2,
+                "Data Science & Notebooks": 1,
+                "Mobile Apps": 1,
+                "Desktop Software": 2,
+                "Web Applications": 2,
+                "Interactive Web": 2,
+            },
+        )
+        self.assertIn("Applied AI", svg)
+        self.assertIn("Data Science &amp; Notebooks", svg)
+        self.assertIn("Mobile Apps", svg)
+        self.assertIn("Desktop Software", svg)
+        self.assertIn("Web Applications", svg)
+        self.assertIn("Interactive Web", svg)
+        self.assertIn("MacWall  ·  Rin Desktop Companion", svg)
+        self.assertIn("PROJECT CATEGORIES", svg)
 
 
 if __name__ == "__main__":

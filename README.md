@@ -47,7 +47,7 @@
 
 <div align="center">
   <a href="https://abhijatsarari.github.io/">
-    <img src="systems.svg" alt="Animated account-wide technology constellation showing languages detected from every original public repository, with byte share, repository coverage, and code volume per language" width="100%" />
+    <img src="systems.svg" alt="Animated project-domain constellation grouping account repositories into Applied AI, Data Science and Notebooks, Mobile Apps, Desktop Software, Web Applications, and Interactive Web, with project counts and examples" width="100%" />
   </a>
 </div>
 
