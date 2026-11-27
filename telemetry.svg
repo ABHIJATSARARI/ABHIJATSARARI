@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Live telemetry — GitHub profile activity signals</title>
+  <desc id="desc">An animated deep-space telemetry console introduces the live GitHub statistics and activity cards below. The visual waveform is decorative and does not represent numeric data.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="250" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".54" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
+    <linearGradient id="trace" x1="390" y1="0" x2="770" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#8BE9FD" stop-opacity=".12"/><stop offset=".48" stop-color="#8BE9FD"/><stop offset="1" stop-color="#C4A7FF" stop-opacity=".2"/></linearGradient>
+    <radialGradient id="core"><stop stop-color="#C4A7FF" stop-opacity=".3"/><stop offset="1" stop-color="#C4A7FF" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#B8C6D9" stroke-opacity=".055"/></pattern>
+    <style>
+      @keyframes traceFlow{to{stroke-dashoffset:-220}}
+      @keyframes breathe{0%,100%{opacity:.35}50%{opacity:.85}}
+      @keyframes orbit{to{transform:rotate(360deg)}}
+      @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+      .trace{stroke-dasharray:12 8;animation:traceFlow 12s linear infinite}
+      .glow{animation:breathe 5s ease-in-out infinite}
+      .orbit{transform-box:view-box;transform-origin:873px 133px;animation:orbit 32s linear infinite}
+      .status{animation:blink 2.8s ease-in-out infinite}
+      @media(prefers-reduced-motion:reduce){.trace,.glow,.orbit,.status{animation:none}}
+    </style>
+  </defs>
+  <rect width="1000" height="250" rx="22" fill="url(#bg)"/>
+  <rect width="1000" height="250" rx="22" fill="url(#grid)"/>
+  <rect x="1" y="1" width="998" height="248" rx="21" stroke="#8BE9FD" stroke-opacity=".23"/>
+  <path d="M0 52h1000" stroke="#8BE9FD" stroke-opacity=".18"/>
+  <text x="34" y="33" fill="#8BE9FD" font-family="monospace" font-size="11" letter-spacing="2">LIVE TELEMETRY  /  PUBLIC SIGNALS</text>
+  <circle class="status" cx="943" cy="28" r="3" fill="#63F5BF"/>
+  <text x="956" y="32" fill="#AAB8C9" font-family="monospace" font-size="9" text-anchor="end" letter-spacing="1">CONNECTED</text>
+  <circle class="glow" cx="126" cy="146" r="76" fill="url(#core)"/>
+  <circle cx="126" cy="146" r="48" stroke="#8BE9FD" stroke-opacity=".2"/>
+  <circle cx="126" cy="146" r="33" stroke="#C4A7FF" stroke-opacity=".32" stroke-dasharray="2 7"/>
+  <path d="M81 146h90m-45-45v90" stroke="#8BE9FD" stroke-opacity=".15"/>
+  <circle cx="126" cy="146" r="19" fill="#102333" stroke="#8BE9FD" stroke-opacity=".65"/>
+  <circle cx="126" cy="146" r="5" fill="#8BE9FD"/>
+  <g class="orbit"><circle cx="173" cy="146" r="3" fill="#C4A7FF"/></g>
+  <text x="218" y="99" fill="#91A2B8" font-family="monospace" font-size="9" letter-spacing="1.5">PROFILE SIGNAL</text>
+  <text x="216" y="132" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700">A living snapshot</text>
+  <text x="218" y="157" fill="#D1DCE9" font-family="Arial,Helvetica,sans-serif" font-size="15">of projects, momentum, and craft.</text>
+  <text x="218" y="187" fill="#8291A7" font-family="monospace" font-size="9" letter-spacing="1">LIVE DATA FEEDS BELOW</text>
+  <rect x="388" y="76" width="383" height="116" rx="14" fill="#0A101A" fill-opacity=".72" stroke="#8BE9FD" stroke-opacity=".2"/>
+  <path d="M407 101h345m-345 24h345m-345 24h345m-345 24h345" stroke="#A8B9D2" stroke-opacity=".1"/>
+  <path d="M432 88v94m67-94v94m67-94v94m67-94v94m67-94v94" stroke="#A8B9D2" stroke-opacity=".08"/>
+  <path d="M405 151h43l18-27 21 41 22-53 24 31 18-11 20 24 22-43 21 27 21-8 22 17 20-29 21 14 29-8" stroke="#8BE9FD" stroke-opacity=".2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="trace" d="M405 151h43l18-27 21 41 22-53 24 31 18-11 20 24 22-43 21 27 21-8 22 17 20-29 21 14 29-8" stroke="url(#trace)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="718" cy="139" r="4" fill="#C4A7FF"/>
+  <circle cx="718" cy="139" r="9" stroke="#C4A7FF" stroke-opacity=".28"/>
+  <text x="407" y="211" fill="#718097" font-family="monospace" font-size="8" letter-spacing="1">ACTIVITY TRACE · DECORATIVE</text>
+  <path d="M798 75v138" stroke="#8BE9FD" stroke-opacity=".16"/>
+  <text x="824" y="97" fill="#8BE9FD" font-family="monospace" font-size="9" letter-spacing="1.1">DATA STREAMS</text>
+  <circle cx="827" cy="122" r="3" fill="#63F5BF"/><text x="840" y="126" fill="#D8E2EE" font-family="Arial,Helvetica,sans-serif" font-size="12">Profile stats</text>
+  <circle cx="827" cy="151" r="3" fill="#8BE9FD"/><text x="840" y="155" fill="#D8E2EE" font-family="Arial,Helvetica,sans-serif" font-size="12">Contribution streak</text>
+  <circle cx="827" cy="180" r="3" fill="#C4A7FF"/><text x="840" y="184" fill="#D8E2EE" font-family="Arial,Helvetica,sans-serif" font-size="12">Languages &amp; awards</text>
+  <path d="M34 224h932" stroke="#8BE9FD" stroke-opacity=".12"/>
+  <text x="34" y="239" fill="#718097" font-family="monospace" font-size="8" letter-spacing="1">PUBLIC REPOSITORY METRICS · SERVED BY GITHUB STATS PROVIDERS</text>
+</svg>

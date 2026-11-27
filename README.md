@@ -54,6 +54,8 @@
 ## ✦ Live telemetry
 
 <div align="center">
+  <img src="telemetry.svg" alt="Animated deep-space telemetry console introducing live GitHub profile statistics, contribution streak, language mix, and achievements below; decorative waveform does not represent numeric data" width="100%" />
+  <br /><br />
   <img src="https://github-readme-stats.vercel.app/api?username=ABHIJATSARARI&show_icons=true&hide_border=true&bg_color=080B12&title_color=8BE9FD&text_color=C9D4E5&icon_color=C4A7FF&rank_icon=github" alt="Live GitHub profile statistics" width="49%" />
   <img src="https://streak-stats.demolab.com?user=ABHIJATSARARI&hide_border=true&background=080B12&ring=8BE9FD&fire=C4A7FF&currStreakLabel=8BE9FD&sideLabels=C9D4E5&dates=738199" alt="Live GitHub contribution streak" width="49%" />
 </div>
