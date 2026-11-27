@@ -1,57 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" fill="none" role="img" aria-labelledby="title desc">
-  <title id="title">Abhijat Sarari — deep space profile header</title>
-  <desc id="desc">A near-black star field with a luminous violet planet and cyan orbital rings, framing a futuristic developer profile.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Abhijat Sarari — deep-space profile</title>
+  <desc id="desc">An immersive deep-space command interface, with star charts, telemetry, glowing orbit rings, and a luminous violet-blue planet.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#05070B"/>
-      <stop offset=".56" stop-color="#090C16"/>
-      <stop offset="1" stop-color="#111026"/>
-    </linearGradient>
-    <linearGradient id="planet" x1="770" y1="100" x2="1010" y2="300" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8BE9FD"/>
-      <stop offset=".48" stop-color="#7774FF"/>
-      <stop offset="1" stop-color="#B24DFF"/>
-    </linearGradient>
-    <linearGradient id="orbit" x1="720" y1="220" x2="1120" y2="220" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8BE9FD" stop-opacity="0"/>
-      <stop offset=".38" stop-color="#8BE9FD"/>
-      <stop offset=".7" stop-color="#A78BFA"/>
-      <stop offset="1" stop-color="#A78BFA" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 185 -230 0 900 182)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#754CFF" stop-opacity=".2"/>
-      <stop offset="1" stop-color="#754CFF" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#05070B"/><stop offset=".56" stop-color="#090C16"/><stop offset="1" stop-color="#151129"/></linearGradient>
+    <linearGradient id="planet" x1="800" y1="80" x2="1040" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#D7FAFF"/><stop offset=".28" stop-color="#65DFF8"/><stop offset=".68" stop-color="#746BFF"/><stop offset="1" stop-color="#BD55FF"/></linearGradient>
+    <linearGradient id="orbit" x1="690" y1="220" x2="1130" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#8BE9FD" stop-opacity="0"/><stop offset=".35" stop-color="#8BE9FD"/><stop offset=".7" stop-color="#C4A7FF"/><stop offset="1" stop-color="#C4A7FF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="nebula" cx="0" cy="0" r="1" gradientTransform="matrix(0 240 -340 0 920 205)" gradientUnits="userSpaceOnUse"><stop stop-color="#7653FF" stop-opacity=".2"/><stop offset="1" stop-color="#7653FF" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#9DB5D8" stroke-opacity=".045"/></pattern>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}@keyframes drift{to{transform:rotate(343deg)}}.star{animation:twinkle 3s ease-in-out infinite}.orbit{transform-origin:930px 210px;animation:drift 36s linear infinite}</style>
   </defs>
-  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
-  <rect width="1200" height="360" rx="24" fill="url(#glow)"/>
-  <path d="M0 302.5h1200" stroke="#A78BFA" stroke-opacity=".12"/>
-  <path d="M0 303h1200" stroke="#8BE9FD" stroke-opacity=".08" stroke-dasharray="2 10"/>
-  <g fill="#D9F7FF">
-    <circle cx="72" cy="55" r="1.3" opacity=".8"/><circle cx="158" cy="286" r="1" opacity=".6"/>
-    <circle cx="292" cy="70" r="1.2" opacity=".7"/><circle cx="407" cy="260" r="1.4" opacity=".45"/>
-    <circle cx="529" cy="48" r="1" opacity=".55"/><circle cx="640" cy="104" r="1.2" opacity=".7"/>
-    <circle cx="722" cy="47" r="1" opacity=".6"/><circle cx="1080" cy="66" r="1.4" opacity=".7"/>
-    <circle cx="1142" cy="152" r="1" opacity=".6"/><circle cx="1100" cy="291" r="1.2" opacity=".65"/>
-    <circle cx="988" cy="324" r="1" opacity=".55"/><circle cx="344" cy="320" r="1" opacity=".55"/>
-  </g>
-  <g stroke="#8BE9FD" stroke-opacity=".2">
-    <path d="m640 104 82-57 96 37"/><path d="m72 55 86 31 134-16"/>
-  </g>
-  <g fill="#8BE9FD">
-    <circle cx="640" cy="104" r="2"/><circle cx="722" cy="47" r="2"/><circle cx="818" cy="84" r="2"/>
-    <circle cx="72" cy="55" r="2"/><circle cx="158" cy="86" r="2"/><circle cx="292" cy="70" r="2"/>
-  </g>
-  <circle cx="917" cy="178" r="103" fill="url(#planet)" fill-opacity=".92"/>
-  <path d="M814 170c28-59 83-98 147-99 31 25 52 63 57 105-62 54-135 76-202 57-3-18-4-40-2-63Z" fill="#070912" fill-opacity=".3"/>
-  <ellipse cx="917" cy="181" rx="186" ry="51" transform="rotate(-17 917 181)" stroke="url(#orbit)" stroke-width="2"/>
-  <ellipse cx="917" cy="181" rx="215" ry="71" transform="rotate(-17 917 181)" stroke="#A78BFA" stroke-opacity=".16"/>
-  <circle cx="1080" cy="130" r="4" fill="#8BE9FD"/><circle cx="762" cy="232" r="3" fill="#A78BFA"/>
-  <path d="M56 77v36m-18-18h36" stroke="#8BE9FD" stroke-opacity=".7" stroke-width="1.5"/>
-  <text x="64" y="154" fill="#8BE9FD" font-family="monospace" font-size="13" letter-spacing="4">PERSONAL PROFILE  /  TRANSMISSION 001</text>
-  <text x="60" y="220" fill="#F4F7FF" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" letter-spacing="-2">ABHIJAT SARARI</text>
-  <text x="64" y="257" fill="#B8C2D8" font-family="monospace" font-size="15" letter-spacing="1.5">DESIGN  ·  SYSTEMS  ·  MACHINE INTELLIGENCE</text>
-  <path d="M64 282h302" stroke="#8BE9FD" stroke-opacity=".6"/>
-  <circle cx="64" cy="282" r="3" fill="#8BE9FD"/>
-  <text x="64" y="330" fill="#738199" font-family="monospace" font-size="10" letter-spacing="2">EXPLORING THE SPACE BETWEEN IDEAS AND IMPLEMENTATION</text>
+  <rect width="1200" height="430" rx="24" fill="url(#bg)"/><rect width="1200" height="430" rx="24" fill="url(#grid)"/><rect width="1200" height="430" rx="24" fill="url(#nebula)"/>
+  <rect x="1" y="1" width="1198" height="428" rx="23" stroke="#8BE9FD" stroke-opacity=".19"/>
+  <path d="M24 70V24h46M1130 24h46v46M24 360v46h46m1060 0h46v-46" stroke="#8BE9FD" stroke-opacity=".42"/>
+  <g fill="#EAFBFF"><circle class="star" cx="75" cy="53" r="1.6"/><circle cx="158" cy="300" r="1" opacity=".55"/><circle class="star" cx="292" cy="74" r="1.4" style="animation-delay:1s"/><circle cx="415" cy="270" r="1.5" opacity=".6"/><circle class="star" cx="524" cy="48" r="1.2" style="animation-delay:1.6s"/><circle cx="640" cy="109" r="1" opacity=".65"/><circle class="star" cx="717" cy="50" r="1.5" style="animation-delay:.7s"/><circle cx="1125" cy="62" r="1.5" opacity=".8"/><circle class="star" cx="1155" cy="300" r="1.3" style="animation-delay:2s"/><circle cx="1050" cy="360" r="1" opacity=".6"/><circle cx="354" cy="363" r="1.3" opacity=".6"/><circle class="star" cx="584" cy="340" r="1.4" style="animation-delay:1.3s"/></g>
+  <g stroke="#8BE9FD" stroke-opacity=".18"><path d="m640 109 77-59 92 32M75 53l83 34 134-13"/><path d="M42 335h112M1045 387h111" stroke-dasharray="2 7"/></g>
+  <g fill="#8BE9FD"><circle cx="640" cy="109" r="2"/><circle cx="717" cy="50" r="2"/><circle cx="809" cy="82" r="2"/><circle cx="75" cy="53" r="2"/><circle cx="158" cy="87" r="2"/><circle cx="292" cy="74" r="2"/></g>
+  <circle cx="930" cy="210" r="150" fill="#7758FF" fill-opacity=".07" filter="url(#glow)"/>
+  <circle cx="930" cy="210" r="106" fill="url(#planet)"/>
+  <path d="M824 200c24-53 77-91 137-96 35 25 63 64 72 109-49 61-124 92-202 76-8-28-10-60-7-89Z" fill="#080A13" fill-opacity=".28"/>
+  <path d="M839 160c28 17 58 26 92 27 38 1 71-9 101-26M836 245c34-20 67-30 105-29 34 1 63 9 91 27" stroke="#EAFBFF" stroke-opacity=".14"/>
+  <g class="orbit"><ellipse cx="930" cy="210" rx="203" ry="56" transform="rotate(-17 930 210)" stroke="url(#orbit)" stroke-width="2"/><ellipse cx="930" cy="210" rx="235" ry="81" transform="rotate(-17 930 210)" stroke="#C4A7FF" stroke-opacity=".17"/></g>
+  <circle cx="1117" cy="156" r="4" fill="#8BE9FD" filter="url(#glow)"/><circle cx="744" cy="268" r="3" fill="#C4A7FF"/>
+  <path d="M62 88v32m-16-16h32" stroke="#8BE9FD" stroke-width="1.5" stroke-opacity=".8"/>
+  <text x="64" y="160" fill="#8BE9FD" font-family="monospace" font-size="12" letter-spacing="4">PERSONAL PROFILE  /  TRANSMISSION 001</text>
+  <text x="59" y="227" fill="#F4F7FF" font-family="Arial,Helvetica,sans-serif" font-size="55" font-weight="700" letter-spacing="-2">ABHIJAT SARARI</text>
+  <text x="64" y="265" fill="#B8C2D8" font-family="monospace" font-size="14" letter-spacing="1.6">DESIGN  ·  SYSTEMS  ·  MACHINE INTELLIGENCE</text>
+  <path d="M64 288h350" stroke="#8BE9FD" stroke-opacity=".55"/><circle cx="64" cy="288" r="3" fill="#8BE9FD"/>
+  <text x="64" y="318" fill="#738199" font-family="monospace" font-size="10" letter-spacing="1.5">EXPLORING THE SPACE BETWEEN IDEAS AND IMPLEMENTATION</text>
+  <g font-family="monospace" font-size="9" letter-spacing="1.2" fill="#8E9BB2"><text x="64" y="383">SYS.STATUS</text><text x="157" y="383" fill="#8BE9FD">ONLINE</text><text x="245" y="383">SECTOR</text><text x="305" y="383" fill="#C4A7FF">CREATIVE SYSTEMS</text></g>
+  <circle cx="146" cy="380" r="3" fill="#63F5BF"/><path d="M440 379h180" stroke="#738199" stroke-opacity=".22" stroke-dasharray="2 6"/><text x="1040" y="383" fill="#738199" font-family="monospace" font-size="9" letter-spacing="1">DEEP SPACE / EARTH</text>
 </svg>
