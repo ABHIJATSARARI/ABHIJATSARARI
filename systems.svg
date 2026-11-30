@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Technology constellation — project domains from ABHIJATSARARI's repositories</title>
-  <desc id="desc">Six overlapping project categories derived from repository descriptions, topics, and project metadata: Applied AI, Data Science and Notebooks, Mobile Apps, Desktop Software, Web Applications, and Interactive Web. Counts include two known private desktop builds. Data refreshed 2026-11-29 UTC.</desc>
+  <desc id="desc">Six overlapping project categories derived from repository descriptions, topics, and project metadata: Applied AI, Data Science and Notebooks, Mobile Apps, Desktop Software, Web Applications, and Interactive Web. Counts include two known private desktop builds. Data refreshed 2026-11-30 UTC.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="460" gradientUnits="userSpaceOnUse"><stop stop-color="#070B12"/><stop offset=".58" stop-color="#0D1220"/><stop offset="1" stop-color="#17122A"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#8BE9FD" stop-opacity=".2"/><stop offset="1" stop-color="#8BE9FD" stop-opacity="0"/></radialGradient>
